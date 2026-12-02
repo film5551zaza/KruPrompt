@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KruPrompt (ครูพร้อม) — ระบบสร้างใบงานวิทยาการคำนวณจากตัวชี้วัด (ว 4.2 ม.1–ม.6)</title>
+  <link rel="icon" type="image/jpeg" href="assets/kruprompt-logo.jpg">
+  <link rel="apple-touch-icon" href="assets/kruprompt-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Step 1: Grade Selection Landing Screen -->
+  <section class="grade-landing" id="gradeLanding" aria-label="เลือกระดับชั้นก่อนออกใบงาน">
+    <div class="landing-inner">
+      <header class="landing-header">
+        <div class="landing-brand">
+          <img src="assets/kruprompt-logo.jpg" alt="โลโก้ KruPrompt (ครูพร้อม)" class="landing-logo-img">
+          <div>
+            <h1 class="landing-title">KruPrompt (ครูพร้อม) — ระบบสร้างใบงานวิทยาการคำนวณ</h1>
+            <p class="landing-sub">เลือกระดับชั้นมัธยมศึกษาที่ต้องการสอน เพื่อเข้าสู่หน้าออกใบงาน เฉลย และเกณฑ์ Rubric ตามตัวชี้วัด ว 4.2</p>
+          </div>
+        </div>
+        <div class="landing-header-right">
+          <div class="landing-summary-pill tabular" id="landingCoveragePill">ครอบคลุมแล้ว 0 / 15 ตัวชี้วัด</div>
+          <button type="button" class="landing-info-btn" id="openWelcomeFromLandingBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>รายละเอียดระบบ (v1.1)</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="landing-grade-grid" id="landingGradeGrid"></div>
+
+      <footer class="landing-footer">
+        <span>อ้างอิงหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2551 (ฉบับปรับปรุง พ.ศ. 2560) · สาระที่ 4 เทคโนโลยี มาตรฐาน ว 4.2 ครบทั้ง 15 ตัวชี้วัด</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Step 2: Worksheet Studio -->
+  <div class="studio-shell" id="studioShell" hidden>
+    <!-- Left Ocean-Teal Curriculum Rail -->
+    <aside class="rail" id="curriculumRail" aria-label="คลังตัวชี้วัดวิทยาการคำนวณ ม.1 ถึง ม.6">
+      <div class="rail-brand">
+        <div class="brand-lockup">
+          <img src="assets/kruprompt-logo.jpg" alt="โลโก้ KruPrompt" class="rail-logo-img">
+          <div>
+            <h1 class="brand-title">KruPrompt</h1>
+            <span class="brand-desc">ครูพร้อม · วิทยาการคำนวณ ว 4.2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-back-wrap">
+        <button type="button" class="rail-back-btn" id="backToGradesBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>กลับไปหน้าเลือกระดับชั้น</span>
+        </button>
+      </div>
+
+      <!-- Grade Level Selector (ม.1 - ม.6) -->
+      <div class="rail-block">
+        <div class="rail-block-head">
+          <span class="rail-label">ระดับชั้นมัธยมศึกษา</span>
+          <span class="rail-pill tabular" id="gradeCountPill">4 ตัวชี้วัด</span>
+        </div>
+        <div class="grade-grid" id="gradeGrid" role="tablist" aria-label="เลือกระดับชั้น"></div>
+      </div>
+
+      <!-- Complete Verified Indicators for Selected Grade -->
+      <div class="rail-block rail-indicators-wrap">
+        <div class="rail-block-head">
+          <span class="rail-label">ตัวชี้วัดมาตรฐาน ว 4.2</span>
+          <span class="rail-hint">คลิกเพื่อออกใบงาน</span>
+        </div>
+        <div class="indicator-list" id="indicatorList" role="listbox" aria-label="รายการตัวชี้วัด"></div>
+      </div>
+
+      <!-- Semester Coverage Summary & Optional Free Gemini AI -->
+      <div class="rail-footer">
+        <div class="coverage-card">
+          <div class="coverage-head">
+            <span>ความครอบคลุมทั้งหลักสูตร</span>
+            <strong class="tabular" id="totalCoverageText">0 / 15</strong>
+          </div>
+          <div class="coverage-bar" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="coverageProgressBar">
+            <div class="coverage-bar-fill" id="coverageBarFill"></div>
+          </div>
+          <button type="button" class="rail-link-btn" id="openCoverageModalBtn">ดูตารางเช็กครบ 15 ตัวชี้วัด (ม.1–ม.6)</button>
+        </div>
+
+        <button type="button" class="rail-ai-btn" id="openAiModalBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8L20 10.7l-5.2 3.2L16.5 20 12 16.4 7.5 20l1.7-6.1L4 10.7l6.1-1.9L12 3z"/>
+          </svg>
+          <span id="aiStatusLabel">โหมดสุ่มฟรีในตัว (ตั้งค่า AI เสริม)</span>
+        </button>
+
+        <button type="button" class="rail-info-btn" id="openWelcomeFromRailBtn">
+          <span>เกี่ยวกับระบบ / อัปเดต v1.1</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <div class="studio-main">
+      <!-- Top Action & Controls Header -->
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn mobile-menu-btn" id="openRailBtn" aria-label="เปิดแถบเลือกตัวชี้วัด">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18M3 12h18M3 18h18"/>
+              </svg>
+            </button>
+            <div class="active-indicator-bar">
+              <span class="ind-code-badge" id="headerIndCode">ว 4.2 ม.1/2</span>
+              <span class="seed-badge tabular" id="seedBadge">ชุดโจทย์ #1024 · สุ่มใหม่ฟรี</span>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" class="btn btn-secondary" id="openHistoryBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>คลังใบงาน/เฉลยเก่า (<span class="tabular" id="historyCountBadge">0</span>)</span>
+            </button>
+            <button type="button" class="btn btn-coral" id="regenerateBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+              </svg>
+              <span>สุ่มสร้างใบงานใหม่</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="printPdfBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>พิมพ์ / PDF</span>
+            </button>
+            <button type="button" class="btn btn-teal" id="exportWordBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>โหลด Word (.doc)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Control Strip: Difficulty + Count + School Header Toggle + Coverage Mark -->
+        <div class="control-strip">
+          <div class="control-group">
+            <span class="control-label">ระดับความยาก:</span>
+            <div class="segmented" role="radiogroup" aria-label="เลือกระดับความยากของใบงาน">
+              <button type="button" class="seg-btn" data-level="basic" aria-checked="false" role="radio">พื้นฐาน</button>
+              <button type="button" class="seg-btn is-active" data-level="standard" aria-checked="true" role="radio">มาตรฐาน</button>
+              <button type="button" class="seg-btn" data-level="challenge" aria-checked="false" role="radio">ท้าทาย</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="questionCountSelect">จำนวนข้อ:</label>
+            <select id="questionCountSelect" class="mini-select">
+              <option value="3">3 ข้อ (ใบงานสั้น 15 นาที)</option>
+              <option value="4" selected>4 ข้อ (มาตรฐาน 1 คาบ)</option>
+              <option value="5">5 ข้อ (จัดเต็ม 20 คะแนน)</option>
+            </select>
+          </div>
+
+          <div class="control-group control-group-right">
+            <button type="button" class="chip-toggle" id="markCoveredBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span id="markCoveredText">บันทึกว่าสอน/ออกใบงานแล้ว</span>
+            </button>
+            <button type="button" class="chip-toggle" id="toggleHeaderFormBtn" aria-expanded="false">
+              <span>ตั้งค่าหัวกระดาษ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible School & Teacher Header Settings -->
+        <div class="header-settings" id="headerSettingsBar" hidden>
+          <div class="setting-field">
+            <label for="schoolNameInput">ชื่อโรงเรียน / สถานศึกษา</label>
+            <input type="text" id="schoolNameInput" placeholder="เช่น โรงเรียนสาธิตวิทยาการ">
+          </div>
+          <div class="setting-field">
+            <label for="teacherNameInput">ชื่อครูผู้สอน</label>
+            <input type="text" id="teacherNameInput" placeholder="เช่น ครูธนากร สุขใจ">
+          </div>
+          <div class="setting-field setting-field-sm">
+            <label for="termInput">ภาคเรียน / ปีการศึกษา</label>
+            <input type="text" id="termInput" placeholder="1/2569">
+          </div>
+          <div class="setting-field setting-field-sm">
+            <label for="sheetNoInput">ใบงานที่</label>
+            <input type="text" id="sheetNoInput" placeholder="1">
+          </div>
+        </div>
+      </header>
+
+      <!-- Document View Tabs (Student Sheet / Teacher Answer Key / 4-Level Rubric) -->
+      <div class="view-bar">
+        <div class="view-tabs" role="tablist" aria-label="สลับเอกสารในชุดใบงาน">
+          <button type="button" class="view-tab is-active" data-view="worksheet" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>ใบงานนักเรียน</span>
+          </button>
+          <button type="button" class="view-tab" data-view="answer" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            <span>เฉลยสำหรับครู</span>
+          </button>
+          <button type="button" class="view-tab" data-view="rubric" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            <span>เกณฑ์ให้คะแนน (Rubric)</span>
+          </button>
+        </div>
+
+        <div class="view-meta">
+          <span class="level-tag" id="activeLevelTag">ระดับมาตรฐาน</span>
+          <span class="score-tag tabular" id="activeScoreTag">คะแนนเต็ม 20 คะแนน</span>
+        </div>
+      </div>
+
+      <!-- Dotted Drafting Stage with Live A4 Paper -->
+      <main class="paper-stage" id="paperStage">
+        <article class="a4-sheet" id="a4Sheet" aria-live="polite"></article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal 1: Full 15-Indicator Coverage Checklist (ม.1 - ม.6) -->
+  <dialog class="modal" id="coverageModal" aria-labelledby="coverageModalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="coverageModalTitle">ตารางตรวจสอบตัวชี้วัด ว 4.2 ครบทั้ง 15 ข้อ (ม.1–ม.6)</h2>
+        <p class="modal-sub">อ้างอิงหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2551 (ฉบับปรับปรุง พ.ศ. 2560)</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeCoverageModalBtn" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="coverageModalBody"></div>
+  </dialog>
+
+  <!-- Modal 2: Optional Free Gemini AI Boost -->
+  <dialog class="modal modal-sm" id="aiModal" aria-labelledby="aiModalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="aiModalTitle">ตั้งค่าโหมดสร้างใบงาน (ฟรี 100%)</h2>
+        <p class="modal-sub">ระบบสุ่มโจทย์ใหม่ฟรีในตัวทำงานได้ทันทีไม่ต้องใช้คีย์ หรือใส่ Gemini API Key ฟรีเพิ่มได้</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeAiModalBtn" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form class="modal-body ai-form" id="aiForm">
+      <div class="info-box">
+        <strong>โหมดฟรีในตัว (เปิดใช้งานอยู่):</strong> สุ่มตัวเลข โค้ด Python ตารางข้อมูล และสถานการณ์ใหม่พร้อมเฉลยคำนวณอัตโนมัติได้ไม่จำกัด ฟรีตลอดไปแม้ไม่มีเน็ต
+      </div>
+      <div class="setting-field">
+        <label for="geminiKeyInput">Gemini API Key ฟรีจาก Google AI Studio (ไม่บังคับ)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIzaSy... (เว้นว่างไว้เพื่อใช้โหมดสุ่มฟรีในตัว)">
+      </div>
+      <div class="setting-field">
+        <label for="aiTopicHintInput">บริบทเพิ่มเติมสำหรับ AI (ถ้ามี เช่น “ธีมร้านชานมไข่มุก” หรือ “ธีมกีฬาสี”)</label>
+        <input type="text" id="aiTopicHintInput" placeholder="เช่น ประยุกต์กับร้านค้าสหกรณ์ในโรงเรียน">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="clearAiKeyBtn">ล้างคีย์ (ใช้โหมดในตัว)</button>
+        <button type="submit" class="btn btn-coral">บันทึกและสร้างใบงาน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Launch Welcome / Development Info Popup -->
+  <dialog class="modal modal-welcome" id="welcomeModal" aria-labelledby="welcomeModalTitle">
+    <div class="modal-head welcome-head">
+      <div class="welcome-head-brand">
+        <img src="assets/kruprompt-logo.jpg" alt="โลโก้ KruPrompt (ครูพร้อม)" class="welcome-logo-img">
+        <div>
+          <h2 id="welcomeModalTitle">ยินดีต้อนรับสู่ KruPrompt (ครูพร้อม · v1.1)</h2>
+          <p class="modal-sub">นวัตกรรมระบบสร้างใบงานวิทยาการคำนวณจากตัวชี้วัด ว 4.2 ระดับมัธยมศึกษา (ม.1–ม.6)</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn welcome-close-btn" id="closeWelcomeModalBtn" aria-label="ปิดหน้าต่างแจ้งเตือน">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body welcome-body">
+      <p class="welcome-lead">เครื่องมือช่วยครูและนักศึกษาครูออกใบงาน ข้อสอบ เฉลย และเกณฑ์ Rubric ให้ตรงหลักสูตรแกนกลางฯ ได้ทันทีโดยไม่เสียค่าใช้จ่าย</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>ครบ 15 ตัวชี้วัด ม.1–ม.6</h3>
+          <p>ตรวจสอบและคัดกรองตัวชี้วัดมาตรฐาน ว 4.2 (ฉบับปรับปรุง พ.ศ. 2560) ครบทุกชั้น พร้อมตารางเช็กความครอบคลุมทั้งเทอม</p>
+        </div>
+        <div class="feature-card">
+          <h3>สุ่มโจทย์ใหม่ตลอด ฟรี 100%</h3>
+          <p>กดสุ่มสร้างใบงานใหม่ได้ไม่จำกัด (ตัวเลข โค้ด Python ตารางข้อมูล และเฉลยคำนวณใหม่ทุกครั้ง) พร้อมช่องเชื่อม Gemini API ฟรีเสริม</p>
+        </div>
+        <div class="feature-card">
+          <h3>ปรับ 3 ระดับความยากจริง</h3>
+          <p>สลับระดับพื้นฐาน (มีคำใบ้ช่วยคิด), มาตรฐาน และท้าทาย (แก้บั๊ก/วิเคราะห์เชิงลึก) เนื้อหาโจทย์ปรับเปลี่ยนทันทีตามระดับ</p>
+        </div>
+        <div class="feature-card">
+          <h3>พิมพ์ PDF สะอาด &amp; โหลด Word</h3>
+          <p>จัดหน้า A4 พร้อมพิมพ์โดยตัดวันที่และที่อยู่ไฟล์ออกอัตโนมัติ และดาวน์โหลดเป็นไฟล์ .doc รวมใบงาน เฉลย และ Rubric ในคลิกเดียว</p>
+        </div>
+      </div>
+
+      <div class="welcome-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" id="hideWelcomeCheckbox">
+          <span>ไม่ต้องแสดงหน้าต่างนี้อีกในครั้งถัดไป</span>
+        </label>
+        <button type="button" class="btn btn-coral" id="startUsingBtn">เริ่มใช้งานเลย</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Saved Worksheet & Answer Key History -->
+  <dialog class="modal" id="historyModal" aria-labelledby="historyModalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="historyModalTitle">คลังประวัติใบงานและเฉลยย้อนหลัง</h2>
+        <p class="modal-sub">ระบบบันทึกใบงานและเฉลยให้อัตโนมัติเมื่อกด “พิมพ์ / PDF” หรือ “โหลด Word (.doc)” เพื่อกลับมาเปิดดูเฉลยย้อนหลังได้</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeHistoryModalBtn" aria-label="ปิดหน้าต่างคลังใบงาน">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="history-top-bar">
+        <button type="button" class="btn btn-teal btn-sm" id="saveCurrentToHistoryBtn">บันทึกใบงานชุดปัจจุบันเก็บไว้</button>
+        <div class="history-top-right">
+          <span class="history-hint" id="historyTotalLabel">บันทึกไว้ 0 ชุด</span>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="clearHistoryBtn">ล้างคลัง</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </dialog>
+
+  <div class="rail-backdrop" id="railBackdrop" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
